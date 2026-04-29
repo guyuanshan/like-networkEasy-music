@@ -1,38 +1,184 @@
 # NCMusic
 
-This template should help get you started developing with Vue 3 in Vite.
+基于 `Vue 3 + Vite` 实现的网易云音乐 Web 端项目，围绕“找歌-看歌单-登录-播放”的核心使用链路，完成了音乐馆、搜索、我的音乐、歌单详情、播放器等主要页面开发。
 
-## Recommended IDE Setup
+项目默认通过 `Axios` 请求本地 `http://localhost:3000` 服务，因此启动前需要先运行仓库中的服务端项目 `api-enhanced-main`。
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## 项目简介
 
-## Recommended Browser Setup
+本项目是一个仿网易云音乐的前端练习项目，重点还原音乐产品的核心交互流程，并通过模块化路由、状态管理和接口封装完成前后端联调。前端主要负责页面展示、用户交互、登录态管理、歌词联动和播放器控制。
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## 技术栈
 
-## Customize configuration
+- `Vue 3`
+- `Vite`
+- `Vue Router`
+- `Pinia`
+- `Axios`
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+## 主要功能
 
-## Project Setup
+### 1. 音乐馆首页
 
-```sh
+- 展示推荐歌单
+- 展示推荐新音乐
+- 展示热门歌手榜单
+- 支持点击歌单进入详情页
+
+### 2. 搜索功能
+
+- 支持顶部搜索框输入歌曲/歌手/专辑关键词
+- 支持回车触发搜索
+- 展示歌曲搜索结果列表
+- 支持从搜索结果跳转到播放器页面
+
+### 3. 登录功能
+
+- 支持网易云扫码登录
+- 自动获取二维码并轮询登录状态
+- 登录成功后保存用户信息
+- 使用 `Pinia + localStorage` 持久化登录态
+
+### 4. 我的音乐
+
+- 未登录时展示引导登录提示
+- 登录后拉取当前用户歌单
+- 支持点击用户歌单进入歌单详情页
+
+### 5. 歌单详情
+
+- 根据歌单 `id` 获取歌单详情
+- 展示歌曲名、歌手、专辑、时长等信息
+- 支持点击歌曲进入播放器页面
+
+### 6. 播放器
+
+- 支持歌曲播放/暂停
+- 支持播放进度点击跳转
+- 支持展示当前播放时间和总时长
+- 支持歌词解析、当前歌词高亮和自动滚动
+- 支持点击歌词跳转到对应播放时间
+
+## 项目结构
+
+```text
+NCMusic
+├─ public
+├─ src
+│  ├─ api            # Axios 请求封装
+│  ├─ assets         # 静态资源与样式
+│  ├─ router         # 路由配置
+│  ├─ stores         # Pinia 状态管理
+│  ├─ views          # 页面级组件
+│  ├─ App.vue        # 应用主布局
+│  └─ main.js        # 应用入口
+├─ index.html
+├─ package.json
+└─ vite.config.js
+```
+
+## 环境要求
+
+- `Node.js 20+`，建议使用 `Node.js 20.19.0` 或更高版本
+- 推荐使用 `pnpm`
+
+## 安装依赖
+
+前端项目目录：
+
+```bash
+cd NCMusic
 pnpm install
 ```
 
-### Compile and Hot-Reload for Development
+服务端项目目录：
 
-```sh
+```bash
+cd ../api-enhanced-main
+pnpm install
+```
+
+## 启动方式
+
+### 1. 启动服务端
+
+前端默认请求地址为 `http://localhost:3000`，因此需要先启动服务端：
+
+```bash
+cd api-enhanced-main
 pnpm dev
 ```
 
-### Compile and Minify for Production
+如果不使用开发模式，也可以执行：
 
-```sh
+```bash
+pnpm start
+```
+
+### 2. 启动前端
+
+新开一个终端窗口，启动前端项目：
+
+```bash
+cd NCMusic
+pnpm dev
+```
+
+启动后按 Vite 默认地址访问，例如：
+
+```text
+http://localhost:5173
+```
+
+## 打包构建
+
+```bash
+cd NCMusic
 pnpm build
 ```
+
+构建完成后，可使用以下命令本地预览：
+
+```bash
+pnpm preview
+```
+
+## 接口依赖说明
+
+- 前端请求封装位于 `src/api/index.js`
+- 当前默认后端地址为 `http://localhost:3000`
+- 请求开启了 `withCredentials: true`，用于处理登录态相关能力
+
+如果你修改了服务端端口，需要同步修改 `src/api/index.js` 中的 `BASE_URL`。
+
+## 页面说明
+
+| 页面 | 路径 | 说明 |
+| --- | --- | --- |
+| 音乐馆 | `/` | 展示推荐歌单、新歌和热门歌手 |
+| 我的音乐 | `/mymusic` | 展示用户登录状态和个人歌单 |
+| 歌单详情 | `/musiclist?id=xxx` | 查看歌单内歌曲列表 |
+| 登录页 | `/login` | 二维码扫码登录 |
+| 播放器 | `/player?id=xxx` | 播放歌曲并展示歌词 |
+| 搜索页 | `/search?keyword=xxx` | 展示搜索结果 |
+
+## 项目亮点
+
+- 采用 `Vue Router` 实现页面模块化拆分，主流程清晰
+- 使用 `Pinia` 管理用户状态，并结合本地存储提升刷新后的使用体验
+- 对 `Axios` 进行统一封装，便于后续扩展接口和集中处理请求逻辑
+- 基于原生 `audio` 能力实现播放器交互，并完成歌词联动效果
+
+## 开发建议
+
+- 建议先保证服务端接口可正常访问，再启动前端
+- 登录功能依赖服务端扫码相关接口，若二维码无法展示，优先检查后端服务是否已启动
+- 若接口地址变更，可直接调整 `src/api/index.js` 中的基础地址配置
+
+## 后续可优化方向
+
+- 增加播放列表与上一首/下一首功能
+- 增加全局歌曲状态管理
+- 增加移动端适配
+- 增加异常提示与加载态反馈
+- 增加组件拆分和复用，进一步优化代码结构
